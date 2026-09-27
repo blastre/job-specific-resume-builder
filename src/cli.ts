@@ -166,7 +166,7 @@ ${pc.bold("Setup")}
   1. ${pc.dim("cd worker && wrangler kv namespace create RESGEN_STORE")}  ${pc.dim("→ paste the id into worker/wrangler.toml")}
   2. ${pc.dim("wrangler secret put RESGEN_TOKEN --config worker/wrangler.toml")}
   3. ${pc.dim("npm run worker:deploy")}
-  4. ${pc.dim("resgen config --worker-url https://resgen-store.<you>.workers.dev --token <secret>")}
+  4. ${pc.dim("resgen config --worker-url https://job-specific-resume-builder.<you>.workers.dev --token <secret>")}
   5. ${pc.dim("cp data/seed.example.json ~/.resgen/seed.json")}  ${pc.dim("→ fill it in, then:")}  ${pc.dim("resgen init")}
 
 ${pc.bold("Model backend")}

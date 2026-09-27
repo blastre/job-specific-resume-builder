@@ -33,7 +33,6 @@ nothing personal sits in this repository.
 ```bash
 npx wrangler login
 npx wrangler kv namespace create RESGEN_STORE           # paste id into wrangler.toml
-npx wrangler kv namespace create RESGEN_STORE --preview # paste preview_id too
 npx wrangler secret put RESGEN_TOKEN                    # the shared secret the CLI sends
 npm run worker:deploy
 ```
@@ -46,6 +45,9 @@ leave the root directory as `/`, and use:
 |---|---|
 | build command | `npm ci` |
 | deploy command | `npx wrangler deploy` |
+
+`name` in `wrangler.toml` must match the Workers Builds project (Cloudflare derives it from the
+repository name), or every build logs a mismatch and overrides it.
 
 The KV namespace id must already be committed in `wrangler.toml` and `RESGEN_TOKEN` must exist
 as a secret (dashboard → Settings → Variables and Secrets), or the build fails: a Worker cannot
@@ -60,7 +62,7 @@ For local development, copy `.dev.vars.example` to `.dev.vars` and run `npm run 
 npm install && npm run build && npm link     # puts `resgen` on your PATH
 
 resgen config \
-  --worker-url https://resgen-store.<your-subdomain>.workers.dev \
+  --worker-url https://job-specific-resume-builder.<your-subdomain>.workers.dev \
   --token <the RESGEN_TOKEN you set>
 ```
 

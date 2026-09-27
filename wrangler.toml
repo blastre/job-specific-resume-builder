@@ -4,23 +4,23 @@
 # root directory: it runs `npm ci` (picking up the pinned wrangler in
 # devDependencies) and then `npx wrangler deploy`.
 #
-# Two things must exist in the Cloudflare account before the first deploy:
-#   1. the KV namespace below — create it once and paste the id in:
-#        npx wrangler kv namespace create RESGEN_STORE
-#        npx wrangler kv namespace create RESGEN_STORE --preview
-#   2. the shared secret the CLI authenticates with (never put this in this file):
-#        npx wrangler secret put RESGEN_TOKEN
-#      or add it in the dashboard under Settings -> Variables and Secrets.
+# The name must match the Workers Builds project, which Cloudflare derives from
+# the repository name — otherwise every build logs a mismatch and overrides it.
 
-name = "resgen-store"
+name = "job-specific-resume-builder"
 main = "worker/src/index.ts"
 compatibility_date = "2026-09-01"
 workers_dev = true
 
+# Create the namespace once, then paste its id below:
+#   npx wrangler kv namespace create RESGEN_STORE
+# or: dashboard -> Storage & Databases -> KV -> Create namespace.
+# A Worker cannot create its own KV namespace, so the deploy fails until this is real.
 [[kv_namespaces]]
 binding = "RESGEN_STORE"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+# preview_id is only needed for `wrangler dev --remote`; local dev does not use it.
+# preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
 
 [observability]
 enabled = true
