@@ -1,0 +1,26 @@
+# Cloudflare Worker: ResGen's remote store (the source of truth for resume content).
+#
+# This lives at the repo root so Cloudflare Workers Builds works with the default
+# root directory: it runs `npm ci` (picking up the pinned wrangler in
+# devDependencies) and then `npx wrangler deploy`.
+#
+# Two things must exist in the Cloudflare account before the first deploy:
+#   1. the KV namespace below — create it once and paste the id in:
+#        npx wrangler kv namespace create RESGEN_STORE
+#        npx wrangler kv namespace create RESGEN_STORE --preview
+#   2. the shared secret the CLI authenticates with (never put this in this file):
+#        npx wrangler secret put RESGEN_TOKEN
+#      or add it in the dashboard under Settings -> Variables and Secrets.
+
+name = "resgen-store"
+main = "worker/src/index.ts"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "RESGEN_STORE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+
+[observability]
+enabled = true

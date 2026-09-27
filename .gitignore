@@ -1,0 +1,18 @@
+node_modules/
+dist/
+out/
+.wrangler/
+.dev.vars
+*.log
+
+# Personal data never enters this repository.
+# The Cloudflare Worker is the only store for resume content; the local seed
+# lives at ~/.resgen/seed.json and the source CV stays out of version control.
+data/seed.json
+data/*.local.json
+*.pdf
+
+# Credentials — never committed.
+.env
+.env.*
+!.env.example

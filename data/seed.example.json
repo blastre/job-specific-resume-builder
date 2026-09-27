@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "profile": {
+    "name": "Your Name",
+    "email": "you@example.com",
+    "phone": "+00 0000000000",
+    "linkedin": {
+      "label": "your-handle",
+      "url": "https://linkedin.com/in/your-handle"
+    },
+    "github": {
+      "label": "YourHandle",
+      "url": "https://github.com/your-handle"
+    }
+  },
+  "layout": [
+    "education",
+    "experience",
+    "awards",
+    "projects",
+    "skills"
+  ],
+  "sectionTitles": {
+    "education": "Education",
+    "experience": "Experience",
+    "awards": "Awards and Achievements",
+    "projects": "Projects",
+    "skills": "Technical Skills"
+  },
+  "style": {
+    "maxProjects": 4,
+    "maxExperience": 3,
+    "maxAwards": 2,
+    "bulletsPerProject": [
+      2,
+      2
+    ],
+    "bulletsPerExperience": [
+      1,
+      3
+    ],
+    "bulletsPerAward": [
+      1,
+      1
+    ],
+    "bulletCharBudget": [
+      90,
+      160
+    ],
+    "skillItemsPerGroup": [
+      4,
+      10
+    ],
+    "maxPages": 1
+  },
+  "voice": [
+    "Open every bullet with a past-tense action verb: Built, Developed, Engineered, Implemented, Trained, Automated, Designed, Deployed, Used.",
+    "One sentence per bullet, ending in a period. No sub-clauses stacked with semicolons.",
+    "Name concrete tools and models inline (PyTorch, LangChain, Deepgram STT, Cloudflare D1, LLaMA 3.3, MediaPipe Holistic) rather than generic categories.",
+    "Quantify with figures already present in the source data (30+ dashboards, 11,000+ videos, 200+ teams, $1200). Never invent a number.",
+    "Plain declarative register. No first person, no articles at the start of a bullet, no marketing adjectives such as cutting-edge, robust, or seamless.",
+    "Keep the technology list on a project heading to the stack actually used, ordered language-first."
+  ],
+  "education": [
+    {
+      "id": "edu-example",
+      "pinned": true,
+      "priority": 90,
+      "tags": [
+        "degree",
+        "field"
+      ],
+      "institution": "Your University , Affiliation",
+      "dates": "Sep. 2023 – July 2027",
+      "degree": "B.Tech in Your Field",
+      "location": "City"
+    }
+  ],
+  "experience": [
+    {
+      "id": "exp-example",
+      "pinned": true,
+      "priority": 95,
+      "tags": [
+        "keyword",
+        "keyword"
+      ],
+      "title": "Your Role",
+      "dates": "Jan 2025 - Present",
+      "org": "Company, City",
+      "location": "",
+      "bullets": [
+        "Built a thing using a named tool, producing a stated outcome.",
+        "Engineered a second thing with a different named tool and a concrete result."
+      ]
+    }
+  ],
+  "awards": [
+    {
+      "id": "award-example",
+      "pinned": false,
+      "priority": 80,
+      "tags": [
+        "hackathon"
+      ],
+      "title": "Award Title - Event Name",
+      "dates": "August 2024",
+      "subtitle": "1st place, Event (Host) – Outperformed 200+ teams.",
+      "location": "",
+      "bullets": [
+        "Developed the winning system using a named stack, achieving a stated result."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-example",
+      "pinned": false,
+      "priority": 75,
+      "tags": [
+        "language",
+        "framework",
+        "domain"
+      ],
+      "name": "Project Name",
+      "tech": [
+        "Python",
+        "Framework",
+        "Domain"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/your-handle/project"
+        },
+        {
+          "label": "Demo",
+          "url": "https://example.com/demo"
+        }
+      ],
+      "bullets": [
+        "Implemented the core capability from scratch with a named approach and support for X.",
+        "Built a supporting component that does Y without requiring Z."
+      ],
+      "sourceRepo": "your-handle/project"
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-languages",
+      "pinned": true,
+      "priority": 90,
+      "tags": [
+        "languages"
+      ],
+      "category": "Languages",
+      "items": [
+        "Python",
+        "C",
+        "C++",
+        "Java"
+      ]
+    },
+    {
+      "id": "skill-aiml",
+      "pinned": true,
+      "priority": 88,
+      "tags": [
+        "ai",
+        "ml"
+      ],
+      "category": "AI/ML",
+      "items": [
+        "PyTorch",
+        "TensorFlow",
+        "LangChain",
+        "RAG"
+      ]
+    },
+    {
+      "id": "skill-tools",
+      "pinned": true,
+      "priority": 86,
+      "tags": [
+        "tools",
+        "cloud"
+      ],
+      "category": "Tools/Cloud",
+      "items": [
+        "Cloudflare",
+        "Git",
+        "AWS",
+        "Docker"
+      ]
+    }
+  ]
+}
