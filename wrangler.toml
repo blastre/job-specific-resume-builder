@@ -18,7 +18,7 @@ workers_dev = true
 # A Worker cannot create its own KV namespace, so the deploy fails until this is real.
 [[kv_namespaces]]
 binding = "RESGEN_STORE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "75c88ca89ae042f6bf84731dc0ab1882"
 # preview_id is only needed for `wrangler dev --remote`; local dev does not use it.
 # preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
 
