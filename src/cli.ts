@@ -8,6 +8,7 @@ import { editCommand } from "./commands/edit.js";
 import { generateCommand } from "./commands/generate.js";
 import { initCommand } from "./commands/init.js";
 import { scanCommand } from "./commands/scan.js";
+import { showCommand } from "./commands/show.js";
 import { WorkerStore } from "./store/client.js";
 import { SECTION_KEYS } from "./types.js";
 import { resolveConfig } from "./util/config.js";
@@ -59,6 +60,15 @@ program
   .option("--provider <name>", "claude-code (default) or bedrock")
   .option("--dry-run", "show the proposed entry without saving")
   .action(async (repo: string, options) => scanCommand(repo, options));
+
+program
+  .command("show")
+  .alias("ls")
+  .description("print the content currently stored in the worker")
+  .argument("[target]", "a section name or an entry id; omit for everything")
+  .option("--ids", "compact listing of ids, pins and priorities")
+  .option("--json", "raw JSON, for piping into jq")
+  .action(async (target: string | undefined, options) => showCommand(target, options));
 
 program
   .command("edit")
@@ -157,6 +167,9 @@ ${pc.bold("Examples")}
   ${pc.dim("$")} resgen -o ~/Desktop/acme.pdf @job.txt
   ${pc.dim("$")} resgen @job.txt --strict
   ${pc.dim("$")} pbpaste | resgen -
+  ${pc.dim("$")} resgen show
+  ${pc.dim("$")} resgen show projects
+  ${pc.dim("$")} resgen show --ids
   ${pc.dim("$")} resgen scan your-handle/your-project
   ${pc.dim("$")} resgen add education "M.Tech in CS, IIT Delhi, 2027-2029"
   ${pc.dim("$")} resgen edit --pin proj-alpha --priority proj-beta=85

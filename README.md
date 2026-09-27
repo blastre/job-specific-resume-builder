@@ -171,6 +171,19 @@ suspected but could not prove, which is deliberately kept off the resume.
 Set `GITHUB_TOKEN` (or `resgen config --github-token`) for private repos and a higher rate
 limit. Re-scanning a repository updates the existing entry instead of duplicating it.
 
+### `resgen show` — see what the worker is holding
+
+```bash
+resgen show                  # everything: entries, bullets, tags, style limits, voice rules
+resgen show projects         # one section
+resgen show exp-acme         # one entry
+resgen show --ids            # compact: ids, pins, priorities
+resgen show --json | jq .    # raw store, for scripting
+```
+
+Aliased as `resgen ls`. `--json` also accepts a section or entry id, so
+`resgen show --json projects | jq '.[].name'` works.
+
 ### `resgen edit` — review, pin and prioritise
 
 ```bash
@@ -305,7 +318,7 @@ Resume content is personal data and is kept out of version control by design:
 src/
   cli.ts              command surface
   types.ts            zod schema — the single definition of the resume data model
-  commands/           generate · scan · edit · add · init · config
+  commands/           generate · scan · show · edit · add · init · config
   store/client.ts     typed client for the worker, validates every read
   llm/                Bedrock client, tailoring, repo scanning, free-text entry parsing
   render/             LaTeX generation and pdflatex compilation
