@@ -30,6 +30,20 @@ export const ScanResultSchema = z.object({
   unverified: z
     .array(z.string())
     .describe("Claims the repository hints at but does not prove. These are NOT put on the resume."),
+  skills: z
+    .array(
+      z.object({
+        category: z
+          .string()
+          .describe("An EXISTING skill group name from the list supplied, or a new one only if nothing fits."),
+        items: z
+          .array(z.string())
+          .describe("Technologies this repository proves the author has used. Canonical names, e.g. 'FastAPI' not 'fastapi'."),
+      }),
+    )
+    .describe(
+      "Skills evidenced by this repository, grouped under the author's existing skill categories. Only what the repository proves.",
+    ),
 });
 export type ScanResult = z.infer<typeof ScanResultSchema>;
 
@@ -44,6 +58,9 @@ RULES.
 - Never claim production use, adoption, awards or team size.
 - If the repository is thin — a tutorial fork, a stub, a few notebooks — say so through a low confidence rating and write modest bullets. Do not inflate.
 - Put anything you suspect but cannot prove into 'unverified' instead of into a bullet.
+
+SKILLS.
+Also report the technologies this repository proves the author has used, grouped under their existing skill categories. Apply the same evidence rule: a dependency in a manifest, a language in the breakdown, or an explicit README statement counts; a mention in passing does not. Use the canonical spelling of each technology. Prefer an existing category over inventing one.
 
 Write the bullets in the resume's own voice: one sentence each, past-tense action verb first, concrete tools named inline, no marketing adjectives.`;
 
@@ -60,7 +77,14 @@ export async function scanRepository(
     .map((p) => `${p.name} | ${p.tech.join(", ")}\n${p.bullets.map((b) => `  * ${b}`).join("\n")}`)
     .join("\n\n");
 
+  const skillGroups = store.skills
+    .map((g) => `- ${g.category}: ${g.items.join(", ")}`)
+    .join("\n");
+
   const user = [
+    "# EXISTING SKILL CATEGORIES (group new skills under these names)",
+    skillGroups || "(none stored yet)",
+    "",
     "# EXISTING RESUME PROJECT ENTRIES (match this voice and density exactly)",
     examples || "(none stored yet)",
     "",

@@ -168,6 +168,14 @@ README, then writes a project entry in your existing project voice and saves it 
 It reports its confidence, the evidence behind each bullet, and — separately — anything it
 suspected but could not prove, which is deliberately kept off the resume.
 
+**Scanning also grows your skills.** Each scan reports the technologies the repository
+actually evidences and folds the new ones into your skill groups, so the pool the tailor
+draws from widens as you add projects. Items already stored are skipped, an item that does
+not appear anywhere in the repository is rejected outright, and a group that would exceed
+the per-group ceiling in your style rules is flagged. Pass `--no-skills` to scan without
+touching them. Because generation picks a relevant subset per job, a larger pool sharpens
+targeting rather than bloating the resume.
+
 Set `GITHUB_TOKEN` (or `resgen config --github-token`) for private repos and a higher rate
 limit. Re-scanning a repository updates the existing entry instead of duplicating it.
 

@@ -58,6 +58,7 @@ program
   .option("--id <id>", "store id to use")
   .option("-m, --model <id>", "model id or alias")
   .option("--provider <name>", "claude-code (default) or bedrock")
+  .option("--no-skills", "do not pool the repository's technologies into your skills")
   .option("--dry-run", "show the proposed entry without saving")
   .action(async (repo: string, options) => scanCommand(repo, options));
 
