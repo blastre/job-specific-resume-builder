@@ -62,6 +62,8 @@ Respect the supplied structural limits exactly: entry counts per section, bullet
 SELECTION.
 Pinned entries must always appear. Beyond those, rank by genuine evidence of the job's requirements, then by the stored priority. Fill each section up to its limit when enough relevant material exists; do not pad with weak matches just to reach the cap.
 
+Never select two entries that describe substantially the same work — two takes on one problem, or a project and the award it won. Pick the strongest and spend the slot on something that shows a different capability.
+
 Return every stored id you used, exactly as given.`;
 
 interface Catalogue {
@@ -137,7 +139,8 @@ function styleBrief(store: ResumeStore): string {
     `- experience entries: at most ${s.maxExperience}, ${range(s.bulletsPerExperience)} bullets each`,
     `- award entries: at most ${s.maxAwards}, ${range(s.bulletsPerAward)} bullets each`,
     `- project entries: at most ${s.maxProjects}, ${range(s.bulletsPerProject)} bullets each`,
-    `- skill groups: keep all of them, ${range(s.skillItemsPerGroup)} items each`,
+    `- skill groups: at most ${s.maxSkillGroups}, most relevant first, ${range(s.skillItemsPerGroup)} items each`,
+    `- each skills line rendered as "Category: a, b, c" must stay under ${s.skillLineChars} characters, so pick the items that earn the space`,
     `- every bullet: ${s.bulletCharBudget[0]}-${s.bulletCharBudget[1]} characters`,
     `- the compiled resume must stay within ${s.maxPages} page(s)`,
     "",
@@ -246,6 +249,17 @@ function requireEntry<T extends { id: string }>(list: T[], id: string, section: 
   return found;
 }
 
+/**
+ * Drops trailing items until the rendered line fits. A wrapped skills line costs
+ * a whole row, which is the difference between a one- and two-page resume.
+ */
+function fitLine(category: string, items: string[], budget: number): string[] {
+  const rendered = (list: string[]) => `${category}: ${list.join(", ")}`.length;
+  const kept = [...items];
+  while (kept.length > 1 && rendered(kept) > budget) kept.pop();
+  return kept;
+}
+
 function clamp(values: string[], [lo, hi]: [number, number], fallback: string[]): string[] {
   const trimmed = values.map((v) => v.trim()).filter(Boolean);
   if (trimmed.length >= lo) return trimmed.slice(0, hi);
@@ -319,8 +333,22 @@ export function applyTailoring(
     const items = pick.items
       .map((i) => allowed.get(i.toLowerCase()))
       .filter((i): i is string => Boolean(i));
-    return { ...src, items: items.length > 0 ? items.slice(0, store.style.skillItemsPerGroup[1]) : src.items };
+    const chosen = items.length > 0 ? items.slice(0, store.style.skillItemsPerGroup[1]) : src.items;
+    return { ...src, items: fitLine(src.category, chosen, store.style.skillLineChars) };
   });
+
+  /**
+   * Holds the rendered skill groups to the style ceiling. Pinned groups are user
+   * policy so they survive even past the cap; the rest keep the model's relevance
+   * order. Scanning can mint more groups than fit on one page.
+   */
+  const capGroups = (selected: SkillGroup[], base: ResumeStore): SkillGroup[] => {
+    if (selected.length === 0) return base.skills.slice(0, base.style.maxSkillGroups);
+    const pinned = selected.filter((g) => g.pinned);
+    const rest = selected.filter((g) => !g.pinned);
+    const room = Math.max(0, base.style.maxSkillGroups - pinned.length);
+    return [...pinned, ...rest.slice(0, room)];
+  };
 
   // Any pinned entry the model dropped is put back — pins are user policy, not advice.
   const restorePinned = <T extends { id: string; pinned: boolean }>(selected: T[], all: T[]): T[] => {
@@ -336,7 +364,7 @@ export function applyTailoring(
       experience: restorePinned(experience, store.experience),
       awards: restorePinned(awards, store.awards),
       projects: restorePinned(projects, store.projects),
-      skills: skills.length > 0 ? restorePinned(skills, store.skills) : store.skills,
+      skills: capGroups(restorePinned(skills, store.skills), store),
     },
     issues,
     repaired,

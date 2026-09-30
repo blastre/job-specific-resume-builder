@@ -10,7 +10,7 @@ import { renderResume } from "../render/latex.js";
 import { compilePdf, pdflatexAvailable } from "../render/compile.js";
 import { resolveConfig } from "../util/config.js";
 import { log } from "../util/log.js";
-import { entryLabel, SECTION_KEYS, type SectionKey } from "../types.js";
+import { entryLabel, SECTION_KEYS, type ResumeStore, type SectionKey } from "../types.js";
 
 export interface GenerateOptions {
   name?: string;
@@ -67,6 +67,55 @@ export function resolveOutputStem(
 
 function expandHome(p: string): string {
   return p.startsWith("~/") ? path.join(process.env.HOME ?? "", p.slice(2)) : p;
+}
+
+/**
+ * Removes the single least valuable entry, so an over-long resume can be walked
+ * back down to its page ceiling. Order is deliberate: trailing projects go first
+ * (the model ranks them, so the last is the weakest match), then trailing awards.
+ * Pinned entries are never touched — those are user policy.
+ */
+export function trimOne(store: ResumeStore): { store: ResumeStore; what: string } | null {
+  for (const section of ["projects", "awards"] as const) {
+    const entries = store[section];
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const entry = entries[i];
+      if (!entry || entry.pinned) continue;
+      const next = entries.filter((_, j) => j !== i);
+      return {
+        store: { ...store, [section]: next },
+        what: `${entryLabel(section, entry)} (${section})`,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Compiles, and if the result overruns the page ceiling, drops the weakest entry
+ * and recompiles until it fits. Purely local — no further model calls.
+ */
+export async function compileToFit(
+  store: ResumeStore,
+  pdfPath: string,
+  maxPages: number,
+): Promise<{ store: ResumeStore; pages: number; pdfPath: string; dropped: string[] }> {
+  let working = store;
+  const dropped: string[] = [];
+  for (let guard = 0; guard < 8; guard++) {
+    const compiled = await compilePdf(renderResume(working), pdfPath, "resume");
+    if (compiled.pages <= maxPages) {
+      return { store: working, pages: compiled.pages, pdfPath: compiled.pdfPath, dropped };
+    }
+    const trimmed = trimOne(working);
+    if (!trimmed) {
+      return { store: working, pages: compiled.pages, pdfPath: compiled.pdfPath, dropped };
+    }
+    dropped.push(trimmed.what);
+    working = trimmed.store;
+  }
+  const final = await compilePdf(renderResume(working), pdfPath, "resume");
+  return { store: working, pages: final.pages, pdfPath: final.pdfPath, dropped };
 }
 
 /** `-` reads stdin, `@path` or an existing path reads a file, anything else is literal text. */
@@ -146,9 +195,8 @@ export async function generateCommand(
     }
   }
 
-  const tex = renderResume(applied.store);
   if (options.print) {
-    console.log(tex);
+    console.log(renderResume(applied.store));
     return;
   }
 
@@ -159,9 +207,20 @@ export async function generateCommand(
     `${slug(base.profile.name)}_${slug(result.roleLabel)}`,
   );
   fs.mkdirSync(path.dirname(stemPath), { recursive: true });
-  const stem = path.basename(stemPath);
   const texPath = `${stemPath}.tex`;
   const jsonPath = `${stemPath}.json`;
+
+  // Compile first when we can, so the .tex written to disk is the one that fit.
+  let finalStore = applied.store;
+  let compiled: { pages: number; pdfPath: string; dropped: string[] } | null = null;
+  if (!options.texOnly && pdflatexAvailable()) {
+    log.step("Compiling with pdflatex");
+    const fitted = await compileToFit(applied.store, `${stemPath}.pdf`, base.style.maxPages);
+    finalStore = fitted.store;
+    compiled = { pages: fitted.pages, pdfPath: fitted.pdfPath, dropped: fitted.dropped };
+  }
+
+  const tex = renderResume(finalStore);
   fs.writeFileSync(texPath, tex, "utf8");
   fs.writeFileSync(
     jsonPath,
@@ -171,23 +230,26 @@ export async function generateCommand(
   log.ok(`LaTeX  ${texPath}`);
 
   const outputs = [texPath, jsonPath];
-  if (!options.texOnly) {
-    if (!pdflatexAvailable()) {
-      log.warn("pdflatex is not installed — wrote the .tex only. Compile it on Overleaf, or:");
-      log.info(
-        "sudo apt install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-lang-english",
+  if (!options.texOnly && !pdflatexAvailable()) {
+    log.warn("pdflatex is not installed — wrote the .tex only. Compile it on Overleaf, or:");
+    log.info(
+      "sudo apt install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-lang-english",
+    );
+  } else if (compiled) {
+    outputs.push(compiled.pdfPath);
+    log.ok(
+      `PDF    ${compiled.pdfPath}${pc.dim(`  (${compiled.pages} page${compiled.pages === 1 ? "" : "s"})`)}`,
+    );
+    if (compiled.dropped.length > 0) {
+      log.warn(
+        `Dropped to fit ${base.style.maxPages} page(s): ${compiled.dropped.join(", ")}. ` +
+          "Pin an entry to protect it, or raise maxPages with `resgen edit`.",
       );
-    } else {
-      log.step("Compiling with pdflatex");
-      const compiled = await compilePdf(tex, `${stemPath}.pdf`, "resume");
-      outputs.push(compiled.pdfPath);
-      log.ok(`PDF    ${compiled.pdfPath}${compiled.pages ? pc.dim(`  (${compiled.pages} page${compiled.pages === 1 ? "" : "s"})`) : ""}`);
-      if (compiled.pages > base.style.maxPages) {
-        log.warn(
-          `That is ${compiled.pages} pages but your style allows ${base.style.maxPages}. ` +
-            "Trim a project or a bullet with `resgen edit`.",
-        );
-      }
+    }
+    if (compiled.pages > base.style.maxPages) {
+      log.warn(
+        `Still ${compiled.pages} pages with nothing left to trim. Shorten a bullet with \`resgen edit\`.`,
+      );
     }
   }
 

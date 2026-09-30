@@ -68,8 +68,26 @@ function headers(token: string | null, accept = "application/vnd.github+json"): 
   return h;
 }
 
+/** One request, retried once on a network-level failure (DNS blips, dropped TLS). */
+async function request(url: string, token: string | null, accept?: string): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetch(url, { headers: headers(token, accept) });
+    } catch (err) {
+      lastError = err;
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 750));
+    }
+  }
+  const detail = lastError instanceof Error ? lastError.message : String(lastError);
+  throw new GithubError(
+    `Could not reach the GitHub API (${detail}). Check your connection and retry; ` +
+      "nothing was saved.",
+  );
+}
+
 async function api<T>(path: string, token: string | null, accept?: string): Promise<T | null> {
-  const res = await fetch(`${API}${path}`, { headers: headers(token, accept) });
+  const res = await request(`${API}${path}`, token, accept);
   if (res.status === 404) return null;
   if (res.status === 403 || res.status === 429) {
     const remaining = res.headers.get("x-ratelimit-remaining");

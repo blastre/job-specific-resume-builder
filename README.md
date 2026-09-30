@@ -153,6 +153,13 @@ resgen -o ~/Desktop/acme.pdf @job.txt          # --out may name a file, not just
 | `--tex-only` | skip pdflatex |
 | `--print` | write the `.tex` to stdout and nothing to disk |
 | `--strict` | abort rather than repair when a figure cannot be traced to stored content |
+
+**The page ceiling is enforced, not just warned about.** After compiling, if the resume
+overruns `maxPages`, ResGen drops the weakest entry and recompiles, repeating until it fits —
+trailing projects first (the model ranks them, so the last is the weakest match), then trailing
+awards. Pinned entries are never dropped. Anything removed is reported, and the `.tex` written
+to disk is always the version that fit. This matters once `resgen scan` has grown the pool:
+selection gets denser and a one-page budget is genuinely tight.
 | `--no-history` | don't record the run in the worker |
 
 ### `resgen scan <github-repo>` — turn a repository into a project entry

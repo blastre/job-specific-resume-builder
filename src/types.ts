@@ -109,6 +109,13 @@ export const StyleRulesSchema = z.object({
   /** Soft character budget per bullet, derived from the base resume's longest lines. */
   bulletCharBudget: z.tuple([z.number().int(), z.number().int()]).default([90, 160]),
   skillItemsPerGroup: z.tuple([z.number().int(), z.number().int()]).default([4, 10]),
+  /** How many skill groups may render. Scanning can create more than fit on the page. */
+  maxSkillGroups: z.number().int().min(1).default(3),
+  /**
+   * Character ceiling for one rendered skills line ("Category: a, b, c"). This,
+   * not the item count, is what decides whether the line wraps and costs a row.
+   */
+  skillLineChars: z.number().int().min(20).default(100),
   /** Hard page ceiling. The renderer warns when the compiled PDF exceeds this. */
   maxPages: z.number().int().min(1).default(1),
 });
